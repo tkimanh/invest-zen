@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - prototype-connexion
+      - feature/architecture-nextjs
   push:
     branches:
       - main
