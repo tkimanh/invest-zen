@@ -30,6 +30,8 @@ jobs:
           node-version: 22
       - name: Installer les dépendances
         run: npm install
+      - name: Auditer les dépendances de production
+        run: npm run audit:prod
       - name: Vérifier TypeScript
         run: npm run typecheck
       - name: Vérifier le style du code
