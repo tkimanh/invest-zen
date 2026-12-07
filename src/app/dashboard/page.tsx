@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { requireRole } from '@/lib/auth/require-role';
 import { SignOutButton } from '@/components/auth/sign-out-button';
 
+export const dynamic = 'force-dynamic';
+
 export default async function DashboardPage() {
   const profile = await requireRole(['member', 'admin', 'developer']);
 
