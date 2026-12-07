@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { requireRole } from '@/lib/auth/require-role';
 import { SignOutButton } from '@/components/auth/sign-out-button';
 
+export const dynamic = 'force-dynamic';
+
 export default async function DevPage() {
   const profile = await requireRole(['developer', 'admin']);
   if (profile.role !== 'developer' && profile.role !== 'admin') redirect('/dashboard');
