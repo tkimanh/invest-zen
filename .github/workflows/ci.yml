@@ -15,6 +15,7 @@ jobs:
   quality:
     runs-on: ubuntu-latest
     steps:
+      # Le dépôt utilise le format Git SHA-1 par défaut : ne pas le forcer en SHA-256.
       - name: Récupérer le code de la branche
         uses: actions/checkout@v4
         with:
