@@ -1,15 +1,15 @@
 # InvestZen
 
-Application pédagogique autour de l’investissement, construite progressivement.
+Application pédagogique autour de l’investissement, construite progressivement avec une application unique et des espaces public, membre, administration et développeur.
 
 ## Stack retenue
 
-- Next.js (App Router) et React pour le site et les espaces connectés.
-- TypeScript pour fiabiliser le code.
-- Tailwind CSS pour les styles.
-- Supabase prévu pour PostgreSQL, l’authentification et les permissions.
-- Stripe prévu pour les abonnements et paiements.
-- Vercel prévu pour l’hébergement.
+- **Next.js App Router**, React et TypeScript.
+- **Tailwind CSS** pour les styles.
+- **Supabase** prévu pour PostgreSQL, l’authentification et les permissions RLS.
+- **Stripe** prévu pour les abonnements, dans une phase ultérieure.
+- **Vercel** pour l’hébergement et les déploiements Preview/Production.
+- **GitHub Actions** pour les vérifications TypeScript, ESLint et build.
 
 ## Démarrer en local
 
@@ -28,26 +28,47 @@ npm run lint
 npm run build
 ```
 
-## Organisation actuelle
+## Organisation
 
 ```text
-src/app/
-  page.tsx                 # accueil public
-  connexion/page.tsx       # route de connexion (placeholder)
-  dashboard/page.tsx       # espace membre (à protéger)
-  admin/page.tsx           # administration (à sécuriser)
-  dev/page.tsx             # outils développeur (à sécuriser)
-reference/
-  landing-page.html        # version HTML validée, conservée comme référence
-  connexion.html           # prototype de connexion validé, conservé comme référence
+src/
+  app/                 # routes Next.js
+  components/          # composants UI partagés
+  features/            # fonctionnalités métier
+  lib/
+    auth/              # rôles et autorisations
+    env/               # variables publiques/privées
+    supabase/          # futurs clients et accès aux données
+  types/               # types transverses
+supabase/migrations/   # migrations SQL versionnées
+docs/architecture/     # architecture, sécurité et décisions
+reference/             # prototypes HTML validés
 ```
 
-## Sécurité — état de cette livraison
+Les règles d'organisation sont détaillées dans [docs/architecture](docs/architecture/README.md).
 
-Les routes `dashboard`, `admin` et `dev` sont uniquement des écrans de structure. Elles ne contiennent aucune donnée privée et ne constituent pas encore des espaces sécurisés. Avant toute mise en production, il faudra mettre en place l’authentification, les contrôles de rôles côté serveur, les politiques d’accès à la base de données (RLS), la validation des entrées et les tests de sécurité.
+## Variables d'environnement
 
-Aucune connexion Supabase ou Stripe n’est active dans cette livraison. Ne jamais committer de secret ni de clé privée. Les variables à prévoir sont listées dans `.env.example`.
+1. Copier .env.example vers .env.local.
+2. Renseigner les valeurs uniquement lorsque les services seront configurés.
+3. Ne jamais versionner .env.local ni exposer les clés secrètes avec le préfixe NEXT_PUBLIC_.
+
+La configuration publique Supabase est isolée dans src/lib/env/public.ts. Les secrets sont isolés dans src/lib/env/server.ts, protégé par server-only.
+
+## État des intégrations
+
+- Les pages /connexion, /dashboard, /admin et /dev sont des structures de présentation.
+- Les rôles applicatifs sont définis (member, admin, developer).
+- Une migration initiale Supabase prépare les profils et les règles RLS dans supabase/migrations/.
+- **Aucun projet Supabase n'est connecté et aucune migration n'a été appliquée.**
+- L'authentification réelle, la protection des routes, les données de portefeuille et Stripe restent à implémenter dans leurs livraisons dédiées.
+
+Les pages membre, admin et développeur ne doivent pas recevoir de données sensibles avant l'activation des contrôles d'accès côté serveur et des politiques RLS.
 
 ## Références visuelles
 
-Les pages HTML validées précédemment sont conservées dans `reference/`. Elles servent de référence pour intégrer fidèlement le design dans les composants Next.js, sans remplacer le contenu validé à ce stade.
+Les prototypes HTML validés sont conservés dans reference/. Ils servent de référence pour l'intégration Next.js et ne sont pas supprimés par cette livraison.
+
+## Avertissement
+
+InvestZen est un projet pédagogique indépendant. Les contenus ne constituent pas un conseil en investissement. Investir comporte un risque de perte en capital.
