@@ -18,7 +18,11 @@ export async function requireRole(allowedRoles: readonly AppRole[]) {
     .eq('id', userId)
     .maybeSingle();
 
-  if (profileError || !profile || !allowedRoles.includes(profile.role as AppRole)) {
+  if (profileError || !profile) {
+    redirect('/connexion?erreur=profil');
+  }
+
+  if (!allowedRoles.includes(profile.role as AppRole)) {
     redirect('/dashboard');
   }
 
