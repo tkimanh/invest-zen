@@ -15,8 +15,6 @@ jobs:
   quality:
     runs-on: ubuntu-latest
     steps:
-      - name: Configurer le format Git du dépôt
-        run: git config --global init.defaultObjectFormat sha256
       - name: Récupérer le code de la branche
         uses: actions/checkout@v4
         with:
