@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="Connecte-toi à InvestZen ou crée ton accès gratuit.">
+<title>Connexion — InvestZen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#172338;--muted:#758196;--purple:#8176dc;--mint:#83e4c1;--dark:#101827;--line:#e8ebf1}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#f7f7fc;color:var(--ink);font-family:"DM Sans",sans-serif}
+a{color:inherit;text-decoration:none}.top{height:74px;padding:0 max(calc((100vw - 1120px)/2),26px);display:flex;align-items:center;justify-content:space-between;background:#ffffffed;border-bottom:1px solid var(--line)}
+.brand{font:800 22px Manrope}.brand b{color:var(--purple)}.back{font-size:13px;color:#68758a;font-weight:600}.back:hover{color:var(--purple)}
+main{max-width:1080px;margin:0 auto;padding:58px 26px 70px}.intro{text-align:center;margin-bottom:32px}.eyebrow{font-size:10px;letter-spacing:1.8px;font-weight:700;color:var(--purple)}h1{font:800 clamp(32px,5vw,46px)/1.12 Manrope;letter-spacing:-1.8px;margin:13px 0}.intro p{font-size:14px;color:var(--muted);line-height:1.7;margin:0}
+.layout{display:grid;grid-template-columns:1fr .85fr;gap:22px;align-items:stretch}.panel,.side{background:white;border:1px solid var(--line);border-radius:18px;padding:30px;box-shadow:0 15px 50px #2029470a}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:#f3f4f9;padding:5px;border-radius:10px;gap:5px;margin-bottom:25px}.tab{border:0;border-radius:7px;padding:11px;background:transparent;color:#68758a;font:700 12px "DM Sans";cursor:pointer}.tab.active{background:white;color:var(--ink);box-shadow:0 2px 8px #1a244012}
+h2{font:700 22px Manrope;margin:0 0 7px}.hint{font-size:12px;color:var(--muted);margin:0 0 22px;line-height:1.6}
+label{display:block;font-size:12px;font-weight:700;margin:15px 0 7px}.field{width:100%;border:1px solid #dfe3ec;border-radius:9px;padding:13px 14px;font:14px "DM Sans";outline:none}.field:focus{border-color:var(--purple);box-shadow:0 0 0 3px #8176dc20}.forgot{display:block;text-align:right;font-size:11px;color:var(--purple);font-weight:700;margin-top:10px}.submit{width:100%;border:0;border-radius:9px;padding:14px;background:var(--purple);color:white;font:700 13px "DM Sans";cursor:pointer;margin-top:22px}.submit:hover{filter:brightness(.96)}.separator{display:flex;align-items:center;gap:12px;color:#a0a8b7;font-size:10px;margin:21px 0}.separator:before,.separator:after{content:"";height:1px;background:var(--line);flex:1}.demo{border:1px solid var(--line);background:white;border-radius:9px;padding:12px;width:100%;font:600 12px "DM Sans";cursor:pointer}.notice{font-size:10px;line-height:1.6;color:#929bad;margin:18px 0 0}
+.side{background:var(--dark);color:white;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;position:relative}.side:after{content:"";position:absolute;width:230px;height:230px;border-radius:50%;background:#8176dc26;right:-90px;top:-85px}.side .eyebrow{color:var(--mint)}.side h2{font-size:29px;line-height:1.2;margin:16px 0}.side p{color:#b4bfce;font-size:13px;line-height:1.8}.benefits{list-style:none;padding:0;margin:25px 0}.benefits li{font-size:12px;color:#e3e8ef;padding:10px 0;border-bottom:1px solid #ffffff16}.benefits li:before{content:"✓";color:var(--mint);font-weight:700;margin-right:10px}.offer{margin-top:20px;padding:17px;border-radius:12px;background:#ffffff0d;border:1px solid #ffffff1a}.offer strong{font:700 17px Manrope}.offer span{font-size:11px;color:#b4bfce}.offer a{display:block;color:var(--mint);font-size:12px;font-weight:700;margin-top:12px}
+#message{font-size:12px;line-height:1.6;color:#5a4ab2;background:#f2f0ff;border-radius:8px;padding:11px;margin-top:15px;display:none}
+footer{text-align:center;color:#929bad;font-size:10px;padding:0 20px 25px}
+@media(max-width:760px){main{padding:40px 18px}.layout{grid-template-columns:1fr}.panel,.side{padding:23px}.side h2{font-size:25px}.top{padding:0 18px}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html">Invest<b>Zen</b></a><a class="back" href="index.html">← Retour au site</a></header>
+<main>
+<div class="intro"><div class="eyebrow">TON ESPACE INVESTZEN</div><h1>Content de te retrouver.</h1><p>Connecte-toi pour retrouver ton espace et avancer à ton rythme.</p></div>
+<div class="layout">
+<section class="panel" aria-label="Formulaire de connexion">
+<div class="tabs" role="tablist"><button class="tab active" id="loginTab" type="button" role="tab" aria-selected="true">Connexion</button><button class="tab" id="signupTab" type="button" role="tab" aria-selected="false">Créer un compte</button></div>
+<h2 id="formTitle">Se connecter</h2><p class="hint" id="formHint">Accède à ton espace InvestZen avec tes identifiants.</p>
+<form id="authForm">
+<div id="nameWrap" hidden><label for="name">Ton prénom</label><input class="field" id="name" name="name" autocomplete="given-name" placeholder="Ex. Camille"></div>
+<label for="email">Adresse e-mail</label><input class="field" id="email" name="email" type="email" autocomplete="email" placeholder="toi@exemple.fr" required>
+<label for="password">Mot de passe</label><input class="field" id="password" name="password" type="password" autocomplete="current-password" minlength="8" placeholder="8 caractères minimum" required>
+<a class="forgot" href="#" id="forgot">Mot de passe oublié ?</a>
+<button class="submit" id="submitBtn" type="submit">Me connecter →</button>
+</form>
+<div class="separator">OU POUR DÉCOUVRIR</div>
+<button class="demo" id="freeBtn" type="button">Continuer avec l'accès gratuit</button>
+<div id="message" role="status" aria-live="polite"></div>
+<p class="notice">Prototype de démonstration : aucun compte n'est créé et aucune donnée n'est envoyée ou enregistrée. L'authentification sécurisée sera ajoutée avec le backend.</p>
+</section>
+<aside class="side">
+<div><div class="eyebrow">INVESTIR AVEC CLARTÉ</div><h2>Comprendre avant d'investir.</h2><p>Un espace pensé pour apprendre les bases, tester des hypothèses et prendre le temps de comprendre les placements.</p>
+<ul class="benefits"><li>Des explications sans jargon inutile</li><li>Des outils pour apprendre à ton rythme</li><li>Une approche transparente sur les risques</li></ul></div>
+<div class="offer"><strong>Commence gratuitement.</strong><br><span>Et découvre les outils essentiels d'InvestZen.</span><a href="index.html#offres">Comparer les offres sur le site ↗</a></div>
+</aside>
+</div>
+</main>
+<footer>© 2026 InvestZen · Prototype MVP · Les contenus ne constituent pas un conseil en investissement.</footer>
+<script>
+const loginTab=document.getElementById('loginTab'),signupTab=document.getElementById('signupTab'),nameWrap=document.getElementById('nameWrap'),nameInput=document.getElementById('name'),title=document.getElementById('formTitle'),hint=document.getElementById('formHint'),submit=document.getElementById('submitBtn'),forgot=document.getElementById('forgot'),form=document.getElementById('authForm'),message=document.getElementById('message');
+let mode='login';
+function setMode(next){mode=next;const signup=next==='signup';loginTab.classList.toggle('active',!signup);signupTab.classList.toggle('active',signup);loginTab.setAttribute('aria-selected',String(!signup));signupTab.setAttribute('aria-selected',String(signup));nameWrap.hidden=!signup;nameInput.required=signup;title.textContent=signup?'Créer mon compte':'Se connecter';hint.textContent=signup?'Quelques informations pour préparer ton espace InvestZen.':'Accède à ton espace InvestZen avec tes identifiants.';submit.textContent=signup?'Créer mon compte →':'Me connecter →';forgot.hidden=signup;document.getElementById('password').autocomplete=signup?'new-password':'current-password';message.style.display='none'}
+loginTab.addEventListener('click',()=>setMode('login'));signupTab.addEventListener('click',()=>setMode('signup'));
+function show(text){message.textContent=text;message.style.display='block'}
+form.addEventListener('submit',e=>{e.preventDefault();show(mode==='login'?'La connexion sera disponible lorsque le système de comptes sécurisé sera installé.':'La création de compte sera activée lors de la mise en place du backend.');});
+forgot.addEventListener('click',e=>{e.preventDefault();show('La réinitialisation du mot de passe sera disponible après la mise en place de l’authentification.');});
+document.getElementById('freeBtn').addEventListener('click',()=>show('L’accès gratuit sera activé après la création du système de comptes. Pour le moment, tu peux utiliser les outils publics depuis la page d’accueil.'));
+</script>
+</body></html>
