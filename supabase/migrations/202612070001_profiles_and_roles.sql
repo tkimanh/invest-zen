@@ -54,6 +54,22 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute procedure public.handle_new_user();
 
+-- Met à jour la date sans donner à l'utilisateur le droit de modifier cette colonne.
+create or replace function public.set_updated_at()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+create trigger profiles_set_updated_at
+  before update on public.profiles
+  for each row execute procedure public.set_updated_at();
+
 -- Aucun droit d'écriture sur role pour les utilisateurs authentifiés.
 revoke all on table public.profiles from anon, authenticated;
 grant select on table public.profiles to authenticated;
@@ -75,5 +91,4 @@ create policy "profiles_update_own"
   using (id = (select auth.uid()))
   with check (id = (select auth.uid()));
 
--- updated_at est maintenu par l'application lors d'une modification autorisée.
 -- Les rôles admin/developer sont attribués par un canal privilégié contrôlé.
