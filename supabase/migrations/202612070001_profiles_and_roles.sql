@@ -1,8 +1,12 @@
 -- InvestZen — profils minimaux et rôles applicatifs.
--- Migration préparatoire : à relire puis appliquer explicitement sur le projet Supabase.
--- Ne pas attribuer de rôle privilégié depuis le navigateur.
+-- Les fonctions privilégiées résident dans un schéma privé non exposé par la Data API.
+-- Aucun rôle privilégié ne peut être attribué depuis le navigateur.
 
 create type public.app_role as enum ('member', 'admin', 'developer');
+
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+grant usage on schema private to authenticated;
 
 create table public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
@@ -14,9 +18,9 @@ create table public.profiles (
 
 alter table public.profiles enable row level security;
 
--- Fonction limitée à la lecture du rôle de l'utilisateur courant.
--- SECURITY DEFINER évite la récursion de la policy RLS sur profiles.
-create or replace function public.current_app_role()
+-- Ne retourne que le rôle de l'utilisateur authentifié courant.
+-- SECURITY DEFINER évite la récursion RLS, avec schéma privé et search_path vide.
+create or replace function private.current_app_role()
 returns public.app_role
 language sql
 stable
@@ -25,15 +29,16 @@ set search_path = ''
 as $$
   select p.role
   from public.profiles as p
-  where p.id = (select auth.uid())
+  where (select auth.uid()) is not null
+    and p.id = (select auth.uid())
   limit 1;
 $$;
 
-revoke all on function public.current_app_role() from public;
-grant execute on function public.current_app_role() to authenticated;
+revoke all on function private.current_app_role() from public, anon;
+grant execute on function private.current_app_role() to authenticated;
 
 -- Un profil est créé automatiquement à l'inscription avec le rôle membre.
-create or replace function public.handle_new_user()
+create or replace function private.handle_new_user()
 returns trigger
 language plpgsql
 security definer
@@ -49,13 +54,13 @@ begin
 end;
 $$;
 
+revoke all on function private.handle_new_user() from public, anon, authenticated;
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
-  for each row execute procedure public.handle_new_user();
+  for each row execute procedure private.handle_new_user();
 
--- Met à jour la date sans donner à l'utilisateur le droit de modifier cette colonne.
-create or replace function public.set_updated_at()
+create or replace function private.set_updated_at()
 returns trigger
 language plpgsql
 set search_path = ''
@@ -66,9 +71,10 @@ begin
 end;
 $$;
 
+revoke all on function private.set_updated_at() from public, anon, authenticated;
 create trigger profiles_set_updated_at
   before update on public.profiles
-  for each row execute procedure public.set_updated_at();
+  for each row execute procedure private.set_updated_at();
 
 -- Aucun droit d'écriture sur role pour les utilisateurs authentifiés.
 revoke all on table public.profiles from anon, authenticated;
@@ -81,7 +87,7 @@ create policy "profiles_select_own_or_admin"
   to authenticated
   using (
     id = (select auth.uid())
-    or (select public.current_app_role()) = 'admin'::public.app_role
+    or (select private.current_app_role()) = 'admin'::public.app_role
   );
 
 create policy "profiles_update_own"
@@ -90,5 +96,3 @@ create policy "profiles_update_own"
   to authenticated
   using (id = (select auth.uid()))
   with check (id = (select auth.uid()));
-
--- Les rôles admin/developer sont attribués par un canal privilégié contrôlé.

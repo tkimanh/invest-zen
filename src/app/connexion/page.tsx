@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { AuthForm } from '@/components/auth/auth-form';
 
 export default function ConnexionPage() {
   return (
@@ -6,9 +7,10 @@ export default function ConnexionPage() {
       <section className="w-full max-w-xl rounded-2xl border border-[var(--line)] bg-white p-8 shadow-sm">
         <Link href="/" className="text-xl font-extrabold">Invest<span className="text-[var(--purple)]">Zen</span></Link>
         <p className="mt-10 text-xs font-bold tracking-[.2em] text-[var(--purple)]">TON ESPACE INVESTZEN</p>
-        <h1 className="mt-3 text-3xl font-extrabold">Connexion en préparation.</h1>
-        <p className="mt-4 leading-7 text-[var(--muted)]">La page de connexion validée est conservée dans <code>reference/connexion.html</code>. Son intégration dans Next.js et la véritable authentification seront réalisées dans une prochaine étape.</p>
-        <Link href="/" className="mt-8 inline-block rounded-lg bg-[var(--purple)] px-5 py-3 font-semibold text-white">Retour à l’accueil</Link>
+        <h1 className="mt-3 text-3xl font-extrabold">Content de te retrouver.</h1>
+        <p className="mt-3 leading-7 text-[var(--muted)]">Connecte-toi pour retrouver ton espace personnel, ou crée un compte pour commencer.</p>
+        <div className="mt-8"><AuthForm /></div>
+        <Link href="/" className="mt-8 inline-block text-sm font-semibold text-[var(--muted)] underline">Retour à l’accueil</Link>
       </section>
     </main>
   );
