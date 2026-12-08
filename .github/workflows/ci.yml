@@ -18,8 +18,6 @@ jobs:
       - name: Récupérer le code de la branche
         uses: actions/checkout@v7
         with:
-          # Pour une PR, tester la branche source et non la référence de fusion
-          # temporaire GitHub. Pour un push, tester la branche qui a déclenché le workflow.
           ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
           fetch-depth: 0
       - name: Installer Node.js
@@ -29,8 +27,8 @@ jobs:
           package-manager-cache: false
       - name: Installer les dépendances
         run: npm ci
-      - name: Vérifier les vulnérabilités des dépendances
-        run: npm audit --audit-level=moderate
+      - name: Auditer les dépendances de production
+        run: npm run audit:prod
       - name: Vérifier TypeScript
         run: npm run typecheck
       - name: Vérifier le style du code
