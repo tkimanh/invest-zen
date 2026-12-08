@@ -1,32 +1,48 @@
 # InvestZen
 
-Application pédagogique autour de l’investissement, construite progressivement avec une application unique et des espaces public, membre, administration et développeur.
+InvestZen est une application pédagogique destinée aux personnes qui découvrent l’investissement. Elle explique les notions financières avec des mots simples et propose des outils interactifs, sans promesse de rendement ni recommandation personnalisée.
 
-## Stack retenue
+## Stack technique
 
-- **Next.js App Router**, React et TypeScript.
-- **Tailwind CSS** pour les styles.
-- **Supabase** prévu pour PostgreSQL, l’authentification et les permissions RLS.
-- **Stripe** prévu pour les abonnements, dans une phase ultérieure.
-- **Vercel** pour l’hébergement et les déploiements Preview/Production.
-- **GitHub Actions** pour les vérifications TypeScript, ESLint et build.
+- Next.js 16 (App Router), React 19 et TypeScript.
+- Tailwind CSS 4.
+- Supabase pour PostgreSQL, l’authentification et les permissions RLS.
+- Vercel pour l’hébergement et les déploiements Preview/Production.
+- GitHub Actions pour les vérifications automatiques.
+- Stripe est envisagé pour une phase ultérieure ; aucun paiement n’est activé.
 
 ## Démarrer en local
 
+Node.js 22 ou une version ultérieure et npm sont nécessaires.
+
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
 Puis ouvrir http://localhost:3000.
 
-Vérifications disponibles :
+## Vérifications
 
 ```bash
 npm run typecheck
 npm run lint
+npm run audit:prod
 npm run build
 ```
+
+Le fichier `package-lock.json` permet de réinstaller les mêmes versions de dépendances avec `npm ci`.
+
+## Fonctionnalités
+
+- `/` : page publique, simulateur hypothétique, présentation pédagogique des indices, glossaire et offres envisagées.
+- `/connexion` : inscription et connexion via Supabase Auth.
+- `/auth/callback` : traitement du retour d’authentification.
+- `/dashboard` : espace membre protégé.
+- `/admin` : espace d’administration protégé par rôle.
+- `/dev` : espace développeur protégé par rôle.
+
+Les rôles applicatifs sont `member`, `admin` et `developer`. Les contrôles d’accès sont effectués côté serveur et complétés par les politiques RLS de la base.
 
 ## Organisation
 
@@ -38,37 +54,24 @@ src/
   lib/
     auth/              # rôles et autorisations
     env/               # variables publiques/privées
-    supabase/          # futurs clients et accès aux données
-  types/               # types transverses
+    supabase/          # clients Supabase navigateur et serveur
 supabase/migrations/   # migrations SQL versionnées
-docs/architecture/     # architecture, sécurité et décisions
+docs/                  # architecture, sécurité et authentification
 reference/             # prototypes HTML validés
 ```
 
-Les règles d'organisation sont détaillées dans [docs/architecture](docs/architecture/README.md).
+Les décisions d’architecture et les règles de sécurité sont détaillées dans `docs/architecture/`.
 
-## Variables d'environnement
+## Variables d’environnement
 
-1. Copier .env.example vers .env.local.
-2. Renseigner les valeurs uniquement lorsque les services seront configurés.
-3. Ne jamais versionner .env.local ni exposer les clés secrètes avec le préfixe NEXT_PUBLIC_.
+Copier `.env.example` vers `.env.local`, puis renseigner les variables Supabase nécessaires. Les variables publiques sont isolées dans `src/lib/env/public.ts`. Les secrets serveur sont isolés dans `src/lib/env/server.ts` et ne doivent jamais être exposés au navigateur ni committés.
 
-La configuration publique Supabase est isolée dans src/lib/env/public.ts. Les secrets sont isolés dans src/lib/env/server.ts, protégé par server-only.
+La migration `supabase/migrations/202612070001_profiles_and_roles.sql` décrit les profils, les rôles et les règles RLS. Vérifier son état d’application sur le projet Supabase avant toute nouvelle exécution.
 
-## État des intégrations
+## Sécurité et limites
 
-- Les pages /connexion, /dashboard, /admin et /dev sont des structures de présentation.
-- Les rôles applicatifs sont définis (member, admin, developer).
-- Une migration initiale Supabase prépare les profils et les règles RLS dans supabase/migrations/.
-- **Aucun projet Supabase n'est connecté et aucune migration n'a été appliquée.**
-- L'authentification réelle, la protection des routes, les données de portefeuille et Stripe restent à implémenter dans leurs livraisons dédiées.
-
-Les pages membre, admin et développeur ne doivent pas recevoir de données sensibles avant l'activation des contrôles d'accès côté serveur et des politiques RLS.
-
-## Références visuelles
-
-Les prototypes HTML validés sont conservés dans reference/. Ils servent de référence pour l'intégration Next.js et ne sont pas supprimés par cette livraison.
-
-## Avertissement
-
-InvestZen est un projet pédagogique indépendant. Les contenus ne constituent pas un conseil en investissement. Investir comporte un risque de perte en capital.
+- Ne jamais exposer la clé Supabase `service_role` dans le navigateur ou dans une variable `NEXT_PUBLIC_*`.
+- Les pages membre, admin et développeur ne doivent recevoir que les données autorisées par les contrôles côté serveur et les politiques RLS.
+- Les paiements Stripe ne sont pas activés.
+- Les scénarios du simulateur sont des hypothèses simplifiées, pas des prévisions.
+- InvestZen ne fournit pas de conseil en investissement. Tout investissement comporte un risque de perte en capital.

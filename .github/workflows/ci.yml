@@ -5,7 +5,6 @@ on:
     branches:
       - main
       - prototype-connexion
-      - feature/architecture-nextjs
   push:
     branches:
       - main
@@ -16,18 +15,16 @@ jobs:
   quality:
     runs-on: ubuntu-latest
     steps:
-      # Le dépôt utilise le format Git SHA-1 par défaut : ne pas le forcer en SHA-256.
       - name: Récupérer le code de la branche
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
-          # Pour une PR, tester la branche source et non la référence de fusion
-          # temporaire GitHub. Pour un push, tester la branche qui a déclenché le workflow.
           ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
           fetch-depth: 0
       - name: Installer Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
+          package-manager-cache: false
       - name: Installer les dépendances
         run: npm ci
       - name: Auditer les dépendances de production
