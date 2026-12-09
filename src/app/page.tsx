@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
+import { saveSimulationScenario } from '@/features/simulations/storage';
 
 const glossary = [
   { term: 'ETF', definition: 'Un fonds coté en bourse qui cherche généralement à suivre un indice.' },
@@ -47,22 +48,10 @@ export default function HomePage() {
   );
 
   function saveScenario() {
-    try {
-      const current = JSON.parse(window.localStorage.getItem('investzen-scenarios') || '[]') as Array<Record<string, number | string>>;
-      const next = [{
-        initial,
-        monthly,
-        years,
-        rate,
-        fees,
-        finalValue: Math.round(simulation.balance),
-        savedAt: new Date().toLocaleDateString('fr-FR'),
-      }, ...current].slice(0, 10);
-      window.localStorage.setItem('investzen-scenarios', JSON.stringify(next));
-      setSavedMessage('Scénario enregistré sur cet appareil (' + next.length + '/10).');
-    } catch {
-      setSavedMessage('Impossible d’enregistrer ce scénario dans le navigateur.');
-    }
+    const count = saveSimulationScenario({ initial, monthly, years, rate, fees, finalValue: Math.round(simulation.balance) });
+    setSavedMessage(count === null
+      ? 'Impossible d’enregistrer ce scénario dans le navigateur.'
+      : 'Scénario enregistré sur cet appareil (' + count + '/10).');
   }
 
   return (
