@@ -9,7 +9,13 @@ export async function GET(request: NextRequest) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
 
     if (!error) {
-      return NextResponse.redirect(new URL('/dashboard', request.url));
+      const requestedNext = request.nextUrl.searchParams.get('next');
+      const next =
+        requestedNext?.startsWith('/') && !requestedNext.startsWith('//')
+          ? requestedNext
+          : '/dashboard';
+
+      return NextResponse.redirect(new URL(next, request.url));
     }
   }
 
