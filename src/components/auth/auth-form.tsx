@@ -6,6 +6,31 @@ import { createClient } from '@/lib/supabase/client';
 
 type Mode = 'signin' | 'signup';
 
+function getAuthErrorMessage(error: unknown): string {
+  if (!(error instanceof Error)) {
+    return 'Une erreur est survenue. Réessaie dans quelques instants.';
+  }
+
+  const normalizedMessage = error.message.toLowerCase();
+
+  if (
+    normalizedMessage.includes('invalid login credentials') ||
+    normalizedMessage.includes('invalid_credentials')
+  ) {
+    return 'Adresse e-mail ou mot de passe incorrect. Vérifie tes identifiants ou crée un compte.';
+  }
+
+  if (error.name === 'TypeError' && normalizedMessage.includes('fetch')) {
+    return 'Le service de connexion est momentanément inaccessible. Vérifie ta connexion internet et réessaie dans quelques instants.';
+  }
+
+  if (normalizedMessage.includes('email not confirmed')) {
+    return 'Ton adresse e-mail n’est pas encore confirmée. Consulte le message de confirmation reçu par e-mail.';
+  }
+
+  return error.message || 'Une erreur est survenue. Réessaie dans quelques instants.';
+}
+
 export function AuthForm() {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>('signin');
@@ -54,7 +79,7 @@ export function AuthForm() {
 
       setMessage('Compte créé. Consulte ta boîte mail pour confirmer ton adresse avant de te connecter.');
     } catch (caughtError) {
-      setError(caughtError instanceof Error ? caughtError.message : 'Une erreur est survenue. Réessaie.');
+      setError(getAuthErrorMessage(caughtError));
     } finally {
       setLoading(false);
     }
