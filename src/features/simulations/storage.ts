@@ -11,12 +11,18 @@ export type SavedScenario = {
 
 export type NewScenario = Omit<SavedScenario, 'id' | 'savedAt'>;
 
-const STORAGE_KEY = 'investzen-scenarios:v1';
+const STORAGE_PREFIX = 'investzen-scenarios:v2:';
 const LEGACY_STORAGE_KEY = 'investzen-scenarios';
+const PREVIOUS_STORAGE_KEY = 'investzen-scenarios:v1';
+const ANONYMOUS_USER = 'anonymous';
 const MAX_SCENARIOS = 10;
 const EMPTY_SCENARIOS: SavedScenario[] = [];
-let cachedRaw: string | null = null;
-let cachedScenarios: SavedScenario[] = EMPTY_SCENARIOS;
+const cachedRawByKey = new Map<string, string>();
+const cachedScenariosByKey = new Map<string, SavedScenario[]>();
+
+function storageKey(userId: string) {
+  return STORAGE_PREFIX + encodeURIComponent(userId);
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -44,25 +50,50 @@ function parseScenarios(raw: string): SavedScenario[] {
   }).slice(0, MAX_SCENARIOS);
 }
 
-export function readSavedScenarios(): SavedScenario[] {
+/**
+ * Les anciennes clés n'étaient pas associées à un compte.
+ * Par sécurité, elles sont migrées uniquement vers l'espace anonyme :
+ * elles ne sont jamais attribuées automatiquement au compte qui se connecte.
+ */
+function migrateLegacyAnonymousData(): string | null {
+  const existing = window.localStorage.getItem(storageKey(ANONYMOUS_USER));
+  if (existing !== null) return existing;
+
+  const legacy = window.localStorage.getItem(PREVIOUS_STORAGE_KEY)
+    ?? window.localStorage.getItem(LEGACY_STORAGE_KEY);
+  if (legacy === null) return null;
+
+  const migrated = JSON.stringify(parseScenarios(legacy));
+  window.localStorage.setItem(storageKey(ANONYMOUS_USER), migrated);
+  window.localStorage.removeItem(PREVIOUS_STORAGE_KEY);
+  window.localStorage.removeItem(LEGACY_STORAGE_KEY);
+  return migrated;
+}
+
+function readRaw(userId: string): string {
+  const key = storageKey(userId);
+  const current = window.localStorage.getItem(key);
+  if (current !== null) return current;
+  if (userId === ANONYMOUS_USER) return migrateLegacyAnonymousData() ?? '[]';
+  return '[]';
+}
+
+export function readSavedScenarios(userId: string): SavedScenario[] {
   try {
-    const current = window.localStorage.getItem(STORAGE_KEY);
-    if (current !== null) return parseScenarios(current);
-    const legacy = window.localStorage.getItem(LEGACY_STORAGE_KEY);
-    if (legacy === null) return [];
-    const migrated = parseScenarios(legacy);
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
-    window.localStorage.removeItem(LEGACY_STORAGE_KEY);
-    return migrated;
+    return parseScenarios(readRaw(userId));
   } catch {
     return [];
   }
 }
 
-export function saveSimulationScenario(scenario: NewScenario): number | null {
+export function saveSimulationScenario(userId: string, scenario: NewScenario): number | null {
   try {
-    const next = [{ ...scenario, id: window.crypto.randomUUID(), savedAt: new Date().toISOString() }, ...readSavedScenarios()].slice(0, MAX_SCENARIOS);
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    const next = [{
+      ...scenario,
+      id: window.crypto.randomUUID(),
+      savedAt: new Date().toISOString(),
+    }, ...readSavedScenarios(userId)].slice(0, MAX_SCENARIOS);
+    window.localStorage.setItem(storageKey(userId), JSON.stringify(next));
     window.dispatchEvent(new Event('investzen-scenarios-change'));
     return next.length;
   } catch {
@@ -70,20 +101,19 @@ export function saveSimulationScenario(scenario: NewScenario): number | null {
   }
 }
 
-export function removeSavedScenario(id: string): SavedScenario[] {
-  const next = readSavedScenarios().filter((scenario) => scenario.id !== id);
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+export function removeSavedScenario(userId: string, id: string): SavedScenario[] {
+  const next = readSavedScenarios(userId).filter((scenario) => scenario.id !== id);
+  window.localStorage.setItem(storageKey(userId), JSON.stringify(next));
   window.dispatchEvent(new Event('investzen-scenarios-change'));
   return next;
 }
 
-export function clearSavedScenarios(): void {
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify([]));
-  window.localStorage.removeItem(LEGACY_STORAGE_KEY);
+export function clearSavedScenarios(userId: string): void {
+  window.localStorage.setItem(storageKey(userId), JSON.stringify([]));
   window.dispatchEvent(new Event('investzen-scenarios-change'));
 }
 
-export function subscribeToSavedScenarios(onChange: () => void) {
+export function subscribeToSavedScenarios(_userId: string, onChange: () => void) {
   window.addEventListener('storage', onChange);
   window.addEventListener('investzen-scenarios-change', onChange);
   return () => {
@@ -92,14 +122,15 @@ export function subscribeToSavedScenarios(onChange: () => void) {
   };
 }
 
-export function getSavedScenariosSnapshot(): SavedScenario[] {
+export function getSavedScenariosSnapshot(userId: string): SavedScenario[] {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY) ?? window.localStorage.getItem(LEGACY_STORAGE_KEY) ?? '[]';
-    if (raw !== cachedRaw) {
-      cachedRaw = raw;
-      cachedScenarios = readSavedScenarios();
+    const key = storageKey(userId);
+    const raw = readRaw(userId);
+    if (raw !== cachedRawByKey.get(key)) {
+      cachedRawByKey.set(key, raw);
+      cachedScenariosByKey.set(key, parseScenarios(raw));
     }
-    return cachedScenarios;
+    return cachedScenariosByKey.get(key) ?? EMPTY_SCENARIOS;
   } catch {
     return EMPTY_SCENARIOS;
   }
