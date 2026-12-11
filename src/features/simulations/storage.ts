@@ -136,6 +136,6 @@ export function getSavedScenariosSnapshot(userId: string): SavedScenario[] {
   }
 }
 
-export function getSavedScenariosServerSnapshot(): null {
-  return null;
+export function getSavedScenariosServerSnapshot(): SavedScenario[] {
+  return EMPTY_SCENARIOS;
 }
