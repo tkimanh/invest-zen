@@ -14,7 +14,7 @@ export async function requireRole(allowedRoles: readonly AppRole[]) {
 
   const { data: profile, error: profileError } = await supabase
     .from('profiles')
-    .select('role, display_name')
+    .select('id, role, display_name')
     .eq('id', userId)
     .maybeSingle();
 
@@ -26,5 +26,5 @@ export async function requireRole(allowedRoles: readonly AppRole[]) {
     redirect('/dashboard');
   }
 
-  return profile as { role: AppRole; display_name: string | null };
+  return profile as { id: string; role: AppRole; display_name: string | null };
 }
