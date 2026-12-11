@@ -21,17 +21,19 @@ function formatSavedDate(value: string) {
     : new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' }).format(date);
 }
 
-export function SavedSimulations() {
-  const scenarios = useSyncExternalStore(subscribeToSavedScenarios, getSavedScenariosSnapshot, getSavedScenariosServerSnapshot);
+export function SavedSimulations({ userId }: { userId: string }) {
+  const subscribe = (onChange: () => void) => subscribeToSavedScenarios(userId, onChange);
+  const getSnapshot = () => getSavedScenariosSnapshot(userId);
+  const scenarios = useSyncExternalStore(subscribe, getSnapshot, getSavedScenariosServerSnapshot);
   const [storageError, setStorageError] = useState(false);
 
   function handleRemove(id: string) {
-    try { removeSavedScenario(id); setStorageError(false); }
+    try { removeSavedScenario(userId, id); setStorageError(false); }
     catch { setStorageError(true); }
   }
 
   function handleClear() {
-    try { clearSavedScenarios(); setStorageError(false); }
+    try { clearSavedScenarios(userId); setStorageError(false); }
     catch { setStorageError(true); }
   }
 
@@ -41,16 +43,14 @@ export function SavedSimulations() {
         <div>
           <p className="text-xs font-bold tracking-[.2em] text-[var(--purple)]">TON SUIVI</p>
           <h2 id="saved-simulations-title" className="mt-2 text-2xl font-extrabold">Mes simulations</h2>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--muted)]">Retrouve ici les scénarios enregistrés depuis ce navigateur. Ils ne sont pas encore synchronisés entre tes appareils.</p>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--muted)]">Retrouve ici les scénarios enregistrés depuis ce navigateur et associés à ton compte. Ils ne sont pas encore synchronisés entre tes appareils.</p>
         </div>
-        {scenarios !== null && scenarios.length > 0 ? (
+        {scenarios.length > 0 ? (
           <button type="button" onClick={handleClear} className="rounded-full border border-[var(--border)] px-4 py-2 text-sm font-semibold hover:bg-[#f7f7ff]">Tout supprimer</button>
         ) : null}
       </div>
       {storageError ? <p className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">Le navigateur n’a pas pu mettre à jour tes simulations. Réessaie ou vérifie ses paramètres de stockage.</p> : null}
-      {scenarios === null ? (
-        <p className="mt-6 text-sm text-[var(--muted)]" role="status">Chargement de tes simulations…</p>
-      ) : scenarios.length === 0 ? (
+      {scenarios.length === 0 ? (
         <div className="mt-6 rounded-2xl border border-dashed border-[var(--border)] bg-white p-8 text-center">
           <h3 className="text-lg font-bold">Aucune simulation enregistrée</h3>
           <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-[var(--muted)]">Fais varier les versements, la durée et les frais dans le simulateur, puis enregistre un scénario pour le retrouver ici.</p>
