@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { saveSimulationScenario } from '@/features/simulations/storage';
+import { createClient } from '@/lib/supabase/client';
 
 const glossary = [
   { term: 'ETF', definition: 'Un fonds coté en bourse qui cherche généralement à suivre un indice.' },
@@ -47,11 +48,24 @@ export default function HomePage() {
     (item.term + ' ' + item.definition).toLocaleLowerCase('fr').includes(search.toLocaleLowerCase('fr')),
   );
 
-  function saveScenario() {
-    const count = saveSimulationScenario({ initial, monthly, years, rate, fees, finalValue: Math.round(simulation.balance) });
-    setSavedMessage(count === null
-      ? 'Impossible d’enregistrer ce scénario dans le navigateur.'
-      : 'Scénario enregistré sur cet appareil (' + count + '/10).');
+  async function saveScenario() {
+    try {
+      // Si aucune session n'est disponible, le scénario reste dans l'espace anonyme.
+      // Les données anonymes ne sont jamais attribuées automatiquement à un compte.
+      let userId = 'anonymous';
+      try {
+        const { data, error } = await createClient().auth.getUser();
+        if (!error && data.user) userId = data.user.id;
+      } catch {
+        // La sauvegarde anonyme reste possible si Supabase n'est pas configuré.
+      }
+      const count = saveSimulationScenario(userId, { initial, monthly, years, rate, fees, finalValue: Math.round(simulation.balance) });
+      setSavedMessage(count === null
+        ? 'Impossible d’enregistrer ce scénario dans le navigateur.'
+        : 'Scénario enregistré sur cet appareil (' + count + '/10).');
+    } catch {
+      setSavedMessage('Impossible d’enregistrer ce scénario dans le navigateur.');
+    }
   }
 
   return (
