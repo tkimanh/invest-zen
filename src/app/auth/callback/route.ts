@@ -9,7 +9,26 @@ export async function GET(request: NextRequest) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
 
     if (!error) {
-      return NextResponse.redirect(new URL('/dashboard', request.url));
+      const requestedNext = request.nextUrl.searchParams.get('next');
+      // Résoudre la destination puis vérifier son origine : startsWith('/') seul
+      // n'est pas suffisant, car les antislashs peuvent être normalisés en URL externe.
+      let destination = new URL('/dashboard', request.url);
+      if (requestedNext) {
+        try {
+          const candidate = new URL(requestedNext, request.url);
+          if (
+            candidate.origin === request.nextUrl.origin &&
+            requestedNext.startsWith('/') &&
+            !requestedNext.startsWith('//')
+          ) {
+            destination = candidate;
+          }
+        } catch {
+          // Une destination invalide retombe sur le tableau de bord.
+        }
+      }
+
+      return NextResponse.redirect(destination);
     }
   }
 

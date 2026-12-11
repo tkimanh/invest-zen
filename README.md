@@ -38,7 +38,7 @@ Le fichier `package-lock.json` permet de réinstaller les mêmes versions de dé
 - `/` : page publique, simulateur hypothétique, présentation pédagogique des indices, glossaire et offres envisagées.
 - `/connexion` : inscription et connexion via Supabase Auth.
 - `/auth/callback` : traitement du retour d’authentification.
-- `/dashboard` : espace membre protégé.
+- `/dashboard` : espace membre protégé avec historique local des simulations enregistrées (sur le navigateur utilisé).
 - `/admin` : espace d’administration protégé par rôle.
 - `/dev` : espace développeur protégé par rôle.
 
