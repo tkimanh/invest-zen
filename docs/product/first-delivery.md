@@ -19,9 +19,9 @@ Mettre à disposition des débutants un premier parcours pédagogique pour compr
 - Les hypothèses du simulateur sont visibles et modifiables ; le résultat est présenté comme une projection, pas comme une prévision.
 - Les frais sont pris en compte dans le calcul et les limites du modèle sont expliquées.
 - Un scénario sauvegardé est retrouvable sur le même navigateur et appareil, même après rechargement.
-- Les scénarios sont validés avant affichage ; les données historiques du format de stockage précédent sont migrées vers le format versionné.
+- Les scénarios sont validés avant affichage ; les données historiques non associées à un compte sont migrées uniquement vers l’espace anonyme du format versionné.
 - L’utilisateur peut supprimer un scénario ou vider l’historique.
-- Le tableau de bord ne divulgue pas de données de simulation à un autre compte : à ce stade, l’historique est local au navigateur et n’est pas synchronisé dans Supabase.
+- Les scénarios sont isolés par identifiant de compte dans le stockage local ; l’espace anonyme est distinct et aucune ancienne donnée non attribuée n’est automatiquement rattachée à un compte. L’historique n’est pas synchronisé dans Supabase.
 - Les pages privées restent inaccessibles sans session et les rôles sont vérifiés côté serveur.
 - Les contrôles de qualité passent : audit des dépendances de production, TypeScript, ESLint et build Next.js.
 
