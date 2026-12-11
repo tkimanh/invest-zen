@@ -20,7 +20,7 @@ export default async function DashboardPage() {
         <p className="mt-4 max-w-2xl leading-7 text-[var(--muted)]">Ton espace personnel InvestZen est prêt. Les prochains outils et ton suivi d’apprentissage viendront s’y ajouter.</p>
         <p className="mt-6 text-sm text-[var(--muted)]">Ton rôle : <span className="font-semibold text-[var(--foreground)]">{profile.role}</span></p>
       </section>
-      <SavedSimulations />
+      <SavedSimulations userId={profile.id} />
     </main>
   );
 }
